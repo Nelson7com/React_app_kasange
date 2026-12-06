@@ -1,12 +1,17 @@
 @import url("https://fonts.googleapis.com/css2?family=Roboto:wght@500;700&display=swap");
 
-/* ===== NAV BAR ===== */
-.nav_bar {
-  background: #ffffff;
-  box-shadow: 0 6px 12px rgba(63, 81, 181, 0.25);
+.school-site-header {
   position: relative;
   z-index: 50;
+  width: 100%;
   font-family: "Roboto", sans-serif;
+}
+
+.nav_bar {
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.12);
+  position: relative;
 }
 
 .mobile_menu_toggle,
@@ -20,35 +25,61 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 4px;
-  padding: 12px 20px;
+  gap: clamp(0px, .4vw, 8px);
+  max-width: 1780px;
+  min-height: 82px;
+  margin: 0 auto;
+  padding: 8px 24px;
 }
 
 .nav_bar a {
   display: block;
-  padding: 14px 16px;
+  padding: 16px clamp(9px, 1.15vw, 22px);
   text-decoration: none;
-  color: #3f4a5a;
+  color: #334155;
   font-weight: 700;
   text-transform: uppercase;
-  font-size: 15px;
-  transition: background 0.2s, color 0.2s;
+  font-size: clamp(13px, 1.22vw, 21px);
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s;
 }
 
-.dropdown > a::after {
-  content: "⌄";
-  margin-left: 7px;
+.nav_bar > ul > li:not(.desktop-sign-in):hover > a,
+.nav_bar > ul > li:not(.desktop-sign-in) > a:focus-visible,
+.nav_bar > ul > li:not(.desktop-sign-in):active > a {
+  background: #eff6ff;
+  color: #1d4ed8;
 }
 
-/* Hover ya vipengele vya juu */
-.nav_bar > ul > li:hover > a,
-.nav_bar > ul > li > a:focus-visible,
-.nav_bar > ul > li:active > a {
-  background: #3f51b5;
+.nav-dropdown-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 16px clamp(9px, 1.15vw, 22px);
+  border: 0;
+  background: transparent;
+  color: #334155;
+  font: inherit;
+  font-size: clamp(13px, 1.22vw, 21px);
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.nav_bar > ul > li:not(.desktop-sign-in):hover > .nav-dropdown-toggle,
+.nav_bar > ul > li:not(.desktop-sign-in) > .nav-dropdown-toggle:focus-visible,
+.nav_bar .dropdown.is_expanded > .nav-dropdown-toggle {
+  background: #3b5fc9;
   color: #ffffff;
 }
 
-/* ===== DROPDOWN ===== */
+.nav-caret {
+  font-size: 13px;
+  line-height: 1;
+}
+
 .dropdown {
   position: relative;
 }
@@ -68,7 +99,8 @@
 }
 
 .dropdown:hover .dropdown_menu,
-.dropdown:focus-within .dropdown_menu {
+.dropdown:focus-within .dropdown_menu,
+.dropdown.is_expanded > .dropdown_menu {
   display: block;
 }
 
@@ -85,7 +117,6 @@
   color: #3f51b5;
 }
 
-/* ===== KITUFE CHA SIGN IN ===== */
 .button {
   background: #28a745;
   border: none;
@@ -103,64 +134,131 @@
   font-size: 15px;
 }
 
-.top_bar,
 .Heading {
   font-family: "Roboto", sans-serif;
+}
+
+.Heading {
+  min-height: 152px;
+  gap: 24px;
+  padding: 16px clamp(24px, 8vw, 152px);
+}
+
+.Heading > .logo {
+  flex: 0 0 clamp(112px, 11vw, 204px);
+  width: clamp(112px, 11vw, 204px);
+  height: clamp(82px, 6vw, 112px);
+  object-fit: cover;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .92);
+}
+
+.Heading .title {
+  flex: 1;
+  min-width: 0;
+}
+
+.Heading .title h1 {
+  font-size: clamp(24px, 3.2vw, 50px);
+  line-height: 1.12;
+}
+
+.Heading .title p {
+  margin-top: 12px;
+  color: #ffb000;
+  font-size: clamp(16px, 1.65vw, 29px);
+  line-height: 1.2;
+}
+
+.language {
+  max-width: 150px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #fff;
+  color: #334155;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.desktop-language {
+  margin-left: 8px;
+}
+
+.nav_bar .header-sign-in {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  margin-left: 8px;
+  padding: 11px 22px;
+  border-radius: 7px;
+  background: linear-gradient(100deg, #1e9bb8, #2f6fd6);
+  box-shadow: 0 4px 10px rgba(47, 111, 214, .2);
+  color: #fff;
+  font-size: 15px;
+  transition: filter .2s, transform .2s;
+}
+
+.nav_bar .header-sign-in:hover,
+.nav_bar .header-sign-in:focus-visible {
+  background: linear-gradient(100deg, #1686a1, #245bbb);
+  color: #fff;
+  transform: translateY(-1px);
 }
 
 .button:hover {
   background: #1e8e3a;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1100px) {
   .Heading {
-    gap: 4px;
-    padding: 8px 10px;
+    min-height: 94px;
+    gap: 8px;
+    padding: 8px 12px;
   }
 
-  .Heading > .logo:last-child {
-    display: block;
-  }
-
-  .Heading .logo {
-    width: 34px;
-    height: 40px;
+  .Heading > .logo {
+    flex-basis: clamp(48px, 11vw, 84px);
+    width: clamp(48px, 11vw, 84px);
+    height: clamp(26px, 6.5vw, 50px);
   }
 
   .Heading .title h1 {
-    font-size: 14px;
+    font-size: clamp(13px, 3.7vw, 20px);
   }
 
   .Heading .title p {
-    font-size: 11px;
-  }
-
-  .Heading .title h1 {
-    line-height: 1.1;
+    margin-top: 5px;
+    font-size: clamp(9px, 2.8vw, 14px);
   }
 
   .mobile_nav_toolbar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    min-height: 44px;
-    padding: 6px 12px;
+    justify-content: flex-end;
+    gap: 10px;
+    min-height: 58px;
+    padding: 8px 14px;
   }
 
   .mobile_menu_toggle {
     display: flex;
-    flex: 0 0 36px;
+    flex: 0 0 42px;
     flex-direction: column;
     justify-content: center;
     gap: 5px;
-    width: 36px;
-    height: 36px;
+    width: 42px;
+    height: 42px;
     padding: 7px;
     border: 0;
     border-radius: 4px;
     background: transparent;
     cursor: pointer;
     transition: background 0.2s;
+    margin-right: auto;
   }
 
   .mobile_menu_toggle:hover,
@@ -173,21 +271,24 @@
     display: block;
     width: 22px;
     height: 2px;
-    background: #3f4a5a;
+    background: #334155;
   }
 
-  .Heading .title {
-    flex: 1;
-    min-width: 0;
+  .nav_bar .mobile_sign_in {
+    margin: 0;
+    padding: 10px 16px;
+    font-size: 13px;
   }
 
-  .mobile_sign_in {
-    margin: 0 0 0 auto;
-    padding: 6px 12px;
+  .nav_bar .mobile_language {
+    width: 62px;
+    min-height: 40px;
+    padding: 7px;
   }
 
-  .mobile_sign_in span {
-    font-size: 12px;
+  .desktop-language,
+  .desktop-sign-in {
+    display: none;
   }
 
   .mobile_menu_overlay {
@@ -220,27 +321,23 @@
     display: block;
   }
 
-  .nav_bar.is_open .mobile_nav_toolbar {
-    display: none;
-  }
-
   .nav_bar.is_open {
     display: block;
     position: fixed;
-    top: 50px;
+    top: 0;
     bottom: 0;
-    left: 50%;
+    left: 0;
     width: min(84vw, 360px);
     overflow-y: auto;
-    transform: translateX(-50%);
-    border-radius: 8px 8px 0 0;
+    transform: none;
+    border-radius: 0 10px 10px 0;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
     z-index: 1001;
   }
 
   .nav_bar > ul {
     display: none;
-    padding: 6px 0 4px;
+    padding: 6px 0 18px;
   }
 
   .nav_bar.is_open > ul {
@@ -251,22 +348,28 @@
     width: 100%;
   }
 
-  .nav_bar > ul > li.is_expanded > a {
+  .nav_bar > ul > li.is_expanded > a,
+  .nav_bar > ul > li.is_expanded > .nav-dropdown-toggle {
     background: #3f51b5;
     color: #ffffff;
   }
 
-  .nav_bar a {
+  .nav_bar a,
+  .nav_bar .nav-dropdown-toggle {
     display: flex;
     align-items: center;
-    min-height: 34px;
-    padding: 8px 16px;
-    font-size: 12px;
+    min-height: 46px;
+    padding: 10px 18px;
+    font-size: 14px;
   }
 
-  .dropdown > a::after {
+  .nav_bar .nav-dropdown-toggle {
+    width: 100%;
+    text-align: left;
+  }
+
+  .nav-caret {
     margin-left: auto;
-    content: "⌄";
     font-size: 16px;
   }
 
@@ -299,9 +402,6 @@
     color: #3f51b5;
   }
 
-  .nav_bar > ul > li:last-child {
-    display: none;
-  }
 }
 * {
   margin: 0;
@@ -345,14 +445,24 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 110px;
+  min-height: 152px;
+  gap: 24px;
+  padding: 16px clamp(24px, 8vw, 152px);
   text-align: center;
 }
 
 .logo {
-  width: 90px;
-  height: 90px;
-  object-fit: contain;
+  flex: 0 0 clamp(112px, 11vw, 204px);
+  width: clamp(112px, 11vw, 204px);
+  height: clamp(82px, 6vw, 112px);
+  object-fit: cover;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .92);
+}
+
+.Heading .title {
+  flex: 1;
+  min-width: 0;
 }
 
 .title h1,
@@ -367,74 +477,186 @@ header {
 }
 
 .title h1 {
-  font-size: 28px;
+  font-size: clamp(24px, 3.2vw, 50px);
+  line-height: 1.12;
 }
 
 .title p {
-  color: #ffa000;
+  color: #ffb000;
   font-weight: 700;
-  font-size: 18px;
-  margin-top: 4px;
+  font-size: clamp(16px, 1.65vw, 29px);
+  margin-top: 12px;
+  line-height: 1.2;
+}
+
+.school-profile {
+  padding: 48px 20px;
+  text-align: center;
+  background: #f5f6fa;
+}
+
+.school-profile h2 {
+  color: #2f4f2f;
+  margin-bottom: 16px;
+}
+
+.school-profile p {
+  color: #3f4a5a;
+  line-height: 1.7;
+}
+
+.school-profile > p,
+.admissions > p {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.school-profile .profile-actions {
+  margin: 24px auto 16px;
+}
+
+.profile-button {
+  border-color: #3f51b5;
+  color: #263b91;
+}
+
+.profile-button.primary {
+  background: #3f51b5;
+  color: #ffffff;
+}
+
+.profile-button.secondary {
+  background: #ffffff;
+}
+
+.profile-button:hover,
+.profile-button:focus-visible {
+  background: #263b91;
+  color: #ffffff;
+}
+
+.school-profile .school-address {
+  font-weight: 700;
+}
+
+.admissions {
+  padding: 52px 20px;
+  text-align: center;
+  background: #ffffff;
+}
+
+.admissions h2 {
+  margin-bottom: 12px;
+  color: #263b91;
+}
+
+.admissions .profile-actions {
+  margin-top: 20px;
+}
+
+.announcements {
+  max-width: 1160px;
+  margin: 38px auto;
+  padding: 26px 30px;
+  border: 1px solid #dbeafe;
+  border-left: 5px solid #2f6fd6;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #f8fbff, #ffffff);
+  box-shadow: 0 8px 24px rgba(30, 58, 138, .08);
+}
+
+.announcements-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #1e3a8a;
+}
+
+.announcements-mark {
+  display: grid;
+  flex: 0 0 42px;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #eaf2ff;
+  color: #2f6fd6;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.announcements-eyebrow {
+  margin-bottom: 4px;
+  color: #2f6fd6;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.announcements h2 {
+  font-size: 22px;
+}
+
+.announcements-empty {
+  margin: 18px 0 0 56px;
+  color: #475569;
+  line-height: 1.6;
 }
 
 @media (max-width: 768px) {
-  .top_bar,
   .Heading {
-    padding: 10px 20px;
-  }
-
-  .title h1 { font-size: 18px; }
-  .title h2 { font-size: 16px; }
-  .title p  { font-size: 13px; }
-  .logo     { width: 45px; height: 55px; }
-}
-
-@media (max-width: 576px) {
-  .top_bar {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 6px;
+    min-height: 94px;
+    gap: 8px;
     padding: 8px 12px;
   }
 
-  .phone {
-    min-width: 0;
-    gap: 6px;
+  .logo {
+    flex-basis: clamp(36px, 12vw, 64px);
+    width: clamp(36px, 12vw, 64px);
+    height: clamp(42px, 13vw, 60px);
   }
 
-  .phone svg {
-    flex: 0 0 18px;
+  .title h1 {
+    font-size: clamp(13px, 3.7vw, 20px);
   }
 
-  .phone span {
-    min-width: 0;
-    font-size: clamp(12px, 4vw, 16px);
-    line-height: 1.35;
-    overflow-wrap: anywhere;
+  .title p {
+    margin-top: 5px;
+    font-size: clamp(9px, 2.8vw, 14px);
   }
 
-  .language {
-    align-self: flex-end;
-    max-width: 100%;
-    font-size: 14px;
+  .school-profile,
+  .admissions {
+    padding: 36px 16px;
   }
 
+  .announcements {
+    margin: 24px 16px;
+    padding: 20px;
+  }
+
+  .announcements-empty {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 576px) {
   .Heading {
-    gap: 8px;
-    padding: 8px 10px;
+    gap: 6px;
+    padding: 8px;
   }
 
-  .Heading .logo {
-    flex: 0 0 28px;
-    width: 28px;
-    height: 36px;
+  .logo {
+    flex-basis: clamp(44px, 14vw, 72px);
+    width: clamp(44px, 14vw, 72px);
+    height: clamp(24px, 7.4vw, 38px);
   }
 
-  .Heading .title h1 {
-    font-size: clamp(12px, 4vw, 14px);
+  .title h1 {
+    font-size: clamp(12px, 3.5vw, 17px);
   }
 
-  .Heading .title p {
-    font-size: clamp(9px, 3.5vw, 11px);
+  .title p {
+    font-size: clamp(8px, 2.7vw, 12px);
   }
 }

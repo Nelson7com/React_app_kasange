@@ -1,0 +1,137 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: kasange_ci
+          POSTGRES_USER: kasange
+          POSTGRES_PASSWORD: ci-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U kasange -d kasange_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: python -m pip install -r requirements.txt pytest
+        working-directory: Fastapi
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Create migration database
+        run: createdb --host=localhost --username=kasange --maintenance-db=kasange_ci kasange_migrations
+        env:
+          PGPASSWORD: ci-password
+      - name: Create pre-family migration fixture
+        run: |
+          createdb --host=localhost --username=kasange --maintenance-db=kasange_ci kasange_legacy_migrations
+          psql "postgresql://kasange:ci-password@localhost:5432/kasange_legacy_migrations" -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE TABLE users (id INTEGER PRIMARY KEY);
+          INSERT INTO users (id) VALUES (1);
+          CREATE TABLE refresh_sessions (
+            jti VARCHAR(64) PRIMARY KEY,
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            token_version INTEGER NOT NULL,
+            expires_at TIMESTAMPTZ NOT NULL,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+          );
+          INSERT INTO refresh_sessions (jti, user_id, token_version, expires_at)
+          VALUES ('0123456789abcdef0123456789abcdef', 1, 0, now() + interval '1 day');
+          CREATE TABLE alembic_version (version_num VARCHAR(32) NOT NULL PRIMARY KEY);
+          INSERT INTO alembic_version (version_num) VALUES ('0004_activity');
+          SQL
+        env:
+          PGPASSWORD: ci-password
+      - name: Upgrade legacy refresh sessions on PostgreSQL
+        run: alembic upgrade head
+        working-directory: Fastapi
+        env:
+          DATABASE_URL: postgresql+asyncpg://kasange:ci-password@localhost:5432/kasange_legacy_migrations
+          SECRET_KEY: ci-only-secret-key-with-at-least-32-bytes
+      - name: Verify PostgreSQL refresh-session migration
+        run: |
+          psql "postgresql://kasange:ci-password@localhost:5432/kasange_legacy_migrations" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          BEGIN
+            IF NOT EXISTS (
+              SELECT 1 FROM refresh_sessions
+              WHERE jti = '0123456789abcdef0123456789abcdef'
+                AND session_id = jti
+                AND consumed_at IS NULL
+                AND revoked_at IS NULL
+            ) THEN
+              RAISE EXCEPTION 'Legacy refresh session was not migrated correctly';
+            END IF;
+            IF (
+              SELECT is_nullable FROM information_schema.columns
+              WHERE table_name = 'refresh_sessions' AND column_name = 'session_id'
+            ) <> 'NO' THEN
+              RAISE EXCEPTION 'session_id must be non-null';
+            END IF;
+          END $$;
+          SQL
+      - run: alembic upgrade head
+        working-directory: Fastapi
+        env:
+          DATABASE_URL: postgresql+asyncpg://kasange:ci-password@localhost:5432/kasange_migrations
+          SECRET_KEY: ci-only-secret-key-with-at-least-32-bytes
+      - name: Run backend tests against PostgreSQL
+        run: python -m pytest -q
+        working-directory: Fastapi
+        env:
+          TEST_DATABASE_URL: postgresql+asyncpg://kasange:ci-password@localhost:5432/kasange_ci
+          SECRET_KEY: ci-only-secret-key-with-at-least-32-bytes
+      - name: Create PostgreSQL backup fixture
+        run: pg_dump --format=custom --no-owner --no-acl --file="$RUNNER_TEMP/kasange-ci.dump" --dbname="postgresql://kasange:ci-password@localhost:5432/kasange_ci"
+      - name: Verify PostgreSQL backup restore
+        run: sh backup/verify_restore.sh
+        env:
+          BACKUP_FILE: ${{ runner.temp }}/kasange-ci.dump
+          PGHOST: localhost
+          PGPORT: 5432
+          PGDATABASE: kasange_ci
+          PGUSER: kasange
+          PGPASSWORD: ci-password
+
+  public-site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: React-javascript/package-lock.json
+      - run: npm ci
+        working-directory: React-javascript
+      - run: npm run lint
+        working-directory: React-javascript
+      - run: npm run build
+        working-directory: React-javascript
+
+  portal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: kasange-results/package-lock.json
+      - run: npm ci
+        working-directory: kasange-results
+      - run: npm test
+        working-directory: kasange-results
+      - run: npm run build
+        working-directory: kasange-results

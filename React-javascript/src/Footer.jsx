@@ -1,53 +1,74 @@
 import "./Footer.css";
+import { RESULTS_PORTAL_URL } from "./urls";
 
-function Footer() {
+function Footer({ language }) {
+  const text = language === "sw" ? {
+    schoolInfo: "TAARIFA ZA SHULE",
+    about: "Kuhusu shule",
+    joining: "Maelekezo ya kujiunga",
+    staff: "Takwimu za walimu",
+    subjects: "Masomo",
+    schoolLife: "Maisha ya shule",
+    announcements: "Matangazo ya shule",
+    resultsContact: "MATOKEO NA MAWASILIANO",
+    portal: "Ingia kwenye mfumo wa matokeo",
+    necta: "Matokeo ya NECTA",
+    contact: "Wasiliana nasi",
+    rights: "Haki zote zimehifadhiwa.",
+  } : {
+    schoolInfo: "SCHOOL INFORMATION",
+    about: "About the school",
+    joining: "Joining information",
+    staff: "Staff statistics",
+    subjects: "Subjects",
+    schoolLife: "School life",
+    announcements: "School announcements",
+    resultsContact: "RESULTS AND CONTACT",
+    portal: "Sign in to the results portal",
+    necta: "NECTA results",
+    contact: "Contact us",
+    rights: "All rights reserved.",
+  };
+
   return (
-    <footer className="footer">
+    <footer className="footer" id="contact">
       <div className="footer_top">
         <div className="footer_section about">
-          <h2 className="footer_logo">KASANGE</h2>
+          <h2 className="footer_logo">KASANGE SECONDARY SCHOOL</h2>
           <p>
-            Shule.co.tz is Tanzania's education portal, where students,
-            parents, teachers and education stakeholders discover schools,
-            check primary, FTNA, CSEE and ACSEE examination results, and find
-            study materials and past papers - all in one place, for a brighter
-            Tanzania.
+            P.O. BOX 195, KASULU - KIGOMA.
           </p>
         </div>
 
         <div className="footer_section">
-          <h4>EXPLORE</h4>
+          <h4>{text.schoolInfo}</h4>
           <ul>
-            <li><a href="#">A-Level Combinations</a></li>
-            <li><a href="#">School Directory</a></li>
-            <li><a href="#">Examination Results</a></li>
-            <li><a href="#">Study Materials</a></li>
-            <li><a href="#">Past Papers</a></li>
-            <li><a href="#">News</a></li>
+            <li><a href="#about">{text.about}</a></li>
+            <li><a href="#admissions">{text.joining}</a></li>
+            <li><a href="#staff">{text.staff}</a></li>
+            <li><a href="#subjects">{text.subjects}</a></li>
+            <li><a href="#gallery">{text.schoolLife}</a></li>
+            <li><a href="#announcements">{text.announcements}</a></li>
           </ul>
         </div>
 
-        {/* Safu ya 3: Popular Sites */}
         <div className="footer_section">
-          <h4>POPULAR SITES</h4>
+          <h4>{text.resultsContact}</h4>
           <ul>
-            <li><a href="#">NECTA</a></li>
-            <li><a href="#">Ministry of Education</a></li>
-            <li><a href="#">TAMISEMI</a></li>
-            <li><a href="#">TCU</a></li>
-            <li><a href="#">NACTVET</a></li>
+            <li><a href={RESULTS_PORTAL_URL}>{text.portal}</a></li>
+            <li><a href="https://matokeo.necta.go.tz/" target="_blank" rel="noreferrer">{text.necta}</a></li>
+            <li><a href="tel:+255765812268">+255 765 812 268</a></li>
+            <li><a href="tel:+255765812268">+255 765 812 268</a></li>
           </ul>
         </div>
       </div>
 
       <div className="footer_bottom">
         <div className="footer_links">
-          <span>© 2026 Kasange Secondary School. All rights reserved.</span>
-          <a href="#">Privacy Policy</a>
-          <a href="#">Terms of Service</a>
-          <a href="#">Contact Us</a>
+          <span>© {new Date().getFullYear()} Kasange Secondary School. {text.rights}</span>
+          <a href="#contact">{text.contact}</a>
         </div>
-        <span>Kasange - Your Gateway to Tanzania Schools</span>
+        <span>P.O. BOX 195, KASULU - KIGOMA.</span>
       </div>
     </footer>
   );

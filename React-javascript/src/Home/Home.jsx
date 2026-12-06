@@ -1,77 +1,62 @@
 import { useState, useEffect } from "react";
 import "./Home.css";
+import { RESULTS_PORTAL_URL } from "../urls";
 
 import img1 from "../assets/form one.jpg";
 import img2 from "../assets/form two.jpg";
 import img3 from "../assets/form four.jpg";
 import img4 from "../assets/kasangezi.jpg";
 
-const images = [img1, img2, img3, img4];
+const images = [
+  { src: img1, alt: "Students attending a lesson at Kasange Secondary School" },
+  { src: img2, alt: "Students learning in a Kasange Secondary School classroom" },
+  { src: img3, alt: "Students participating in a school activity" },
+  { src: img4, alt: "Kasange Secondary School building" },
+];
 
-function Home() {
-  const total = images.length;
-  const [flipped, setFlipped] = useState(0);  
-  const [noAnim, setNoAnim] = useState(false); 
-
+function Home({ language }) {
+  const [activeIndex, setActiveIndex] = useState(0);
   useEffect(() => {
-    if (flipped >= total) return;
-    const timer = setTimeout(() => setFlipped(flipped + 1), 5000);
-    return () => clearTimeout(timer);
-  }, [flipped, total]);
-  useEffect(() => {
-    if (flipped !== total) return;
     const timer = setTimeout(() => {
-      setNoAnim(true);
-      setFlipped(0);
-      setTimeout(() => setNoAnim(false), 50);
-    }, 1300);
+      setActiveIndex((current) => (current + 1) % images.length);
+    }, 5000);
     return () => clearTimeout(timer);
-  }, [flipped, total]);
+  }, [activeIndex]);
 
   const next = () => {
-    if (flipped < total) setFlipped(flipped + 1);
+    setActiveIndex((current) => (current + 1) % images.length);
   };
 
   const prev = () => {
-    if (flipped > 0) {
-      setFlipped(flipped - 1);
-    } else {
-      setNoAnim(true);
-      setFlipped(total);
-      setTimeout(() => {
-        setNoAnim(false);
-        setFlipped(total - 1);
-      }, 50);
-    }
+    setActiveIndex((current) => (current - 1 + images.length) % images.length);
   };
 
   return (
-    <div className={noAnim ? "book no_anim" : "book"}>
-      <div
-        className="page base"
-        style={{ backgroundImage: `url("${images[0]}")`, zIndex: 0 }}
+    <div
+      className="book"
+      role="region"
+      aria-label={language === "sw" ? "Picha za shule" : "School photos"}
+      aria-roledescription="carousel"
+    >
+      <img
+        key={activeIndex}
+        className="hero-image"
+        src={images[activeIndex].src}
+        alt={images[activeIndex].alt}
       />
-
-      {images.map((img, index) => {
-        const isFlipped = index < flipped;
-        return (
-          <div
-            key={index}
-            className={isFlipped ? "page flipped" : "page"}
-            style={{
-              backgroundImage: `url("${img}")`,
-              zIndex: isFlipped ? total + index : total - index,
-            }}
-          />
-        );
-      })}
-
       <div className="caption">
-        <h1>Welcome to Kasange Secondary School</h1>
-        
+        <h1>{language === "sw" ? "Karibu Kasange Secondary School" : "Welcome to Kasange Secondary School"}</h1>
+        <div className="hero-actions">
+          <a className="hero-button primary" href="#admissions">
+            {language === "sw" ? "MAELEKEZO YA KUJIUNGA" : "JOINING INFORMATION"}
+          </a>
+          <a className="hero-button secondary" href={RESULTS_PORTAL_URL}>
+            {language === "sw" ? "INGIA KWENYE PORTAL" : "RESULTS PORTAL"}
+          </a>
+        </div>
       </div>
-      <button className="arrow left" onClick={prev} aria-label="Nyuma">&#10094;</button>
-      <button className="arrow right" onClick={next} aria-label="Mbele">&#10095;</button>
+      <button className="arrow left" onClick={prev} aria-label={language === "sw" ? "Nyuma" : "Previous"}>&#10094;</button>
+      <button className="arrow right" onClick={next} aria-label={language === "sw" ? "Mbele" : "Next"}>&#10095;</button>
     </div>
   );
 }

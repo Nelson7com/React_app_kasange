@@ -2,3 +2,6 @@
 .env
 dist/
 .venv/
+
+*.db
+Fastapi/kasange.db

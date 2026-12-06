@@ -1,0 +1,193 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kasange
+      POSTGRES_USER: kasange
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
+    volumes:
+      - kasange-db:/var/lib/postgresql/data
+      - kasange-backups:/backups:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kasange -d kasange"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - kasange-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  db-backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/backup/run.sh"]
+    environment:
+      PGHOST: db
+      PGDATABASE: kasange
+      PGUSER: kasange
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+    volumes:
+      - ./backup:/backup:ro
+      - kasange-backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+
+  restore-db:
+    image: postgres:16-alpine
+    profiles: ["backup-verify"]
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: restore
+      POSTGRES_PASSWORD: restore-only-password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U restore -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backup-restore-check:
+    image: postgres:16-alpine
+    profiles: ["backup-verify"]
+    entrypoint: ["/bin/sh", "/backup/verify_restore.sh"]
+    environment:
+      PGHOST: restore-db
+      PGDATABASE: postgres
+      PGUSER: restore
+      PGPASSWORD: restore-only-password
+      BACKUP_FILE: ${BACKUP_FILE:-}
+    volumes:
+      - ./backup:/backup:ro
+      - kasange-backups:/backups:ro
+    depends_on:
+      restore-db:
+        condition: service_healthy
+
+  api:
+    build: ./Fastapi
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://kasange:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}@db:5432/kasange
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in the root .env file}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?Set ADMIN_EMAIL in the root .env file}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in the root .env file}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Set CORS_ORIGINS in the root .env file}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-480}
+      REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-7}
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.kasange-api.rule=Host(`${API_DOMAIN:-api.kasange.ac.tz}`)
+      - traefik.http.routers.kasange-api.entrypoints=websecure
+      - traefik.http.routers.kasange-api.tls.certresolver=kasange
+      - traefik.http.routers.kasange-api.middlewares=kasange-security
+      - traefik.http.services.kasange-api.loadbalancer.server.port=8000
+      - traefik.http.middlewares.kasange-security.headers.stsSeconds=31536000
+      - traefik.http.middlewares.kasange-security.headers.stsIncludeSubdomains=true
+      - traefik.http.middlewares.kasange-security.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.kasange-security.headers.frameDeny=true
+      - traefik.http.middlewares.kasange-security.headers.referrerPolicy=strict-origin-when-cross-origin
+      - traefik.http.middlewares.kasange-security.headers.permissionsPolicy=camera=(), microphone=(), geolocation=()
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  public:
+    restart: unless-stopped
+    build:
+      context: ./React-javascript
+      args:
+        VITE_API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
+        VITE_RESULTS_URL: ${RESULTS_PORTAL_URL:-http://localhost:5174/login}
+    ports:
+      - "127.0.0.1:5173:80"
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.kasange-public.rule=Host(`${PUBLIC_DOMAIN:-kasange.ac.tz}`)
+      - traefik.http.routers.kasange-public.entrypoints=websecure
+      - traefik.http.routers.kasange-public.tls.certresolver=kasange
+      - traefik.http.routers.kasange-public.middlewares=kasange-security
+      - traefik.http.services.kasange-public.loadbalancer.server.port=80
+      - traefik.http.middlewares.kasange-security.headers.stsSeconds=31536000
+      - traefik.http.middlewares.kasange-security.headers.stsIncludeSubdomains=true
+      - traefik.http.middlewares.kasange-security.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.kasange-security.headers.frameDeny=true
+      - traefik.http.middlewares.kasange-security.headers.referrerPolicy=strict-origin-when-cross-origin
+      - traefik.http.middlewares.kasange-security.headers.permissionsPolicy=camera=(), microphone=(), geolocation=()
+
+  portal:
+    restart: unless-stopped
+    build:
+      context: ./kasange-results
+      args:
+        VITE_API_URL: ${PORTAL_API_URL:-http://localhost:8000}
+        VITE_MOCK: "false"
+        VITE_SITE_URL: ${PUBLIC_SITE_URL:-http://localhost:5173}
+        VITE_RESULTS_URL: ${RESULTS_PORTAL_URL:-http://localhost:5174/login}
+    ports:
+      - "127.0.0.1:5174:80"
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.kasange-portal.rule=Host(`${PORTAL_DOMAIN:-results.kasange.ac.tz}`)
+      - traefik.http.routers.kasange-portal.entrypoints=websecure
+      - traefik.http.routers.kasange-portal.tls.certresolver=kasange
+      - traefik.http.routers.kasange-portal.middlewares=kasange-security
+      - traefik.http.services.kasange-portal.loadbalancer.server.port=80
+      - traefik.http.middlewares.kasange-security.headers.stsSeconds=31536000
+      - traefik.http.middlewares.kasange-security.headers.stsIncludeSubdomains=true
+      - traefik.http.middlewares.kasange-security.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.kasange-security.headers.frameDeny=true
+      - traefik.http.middlewares.kasange-security.headers.referrerPolicy=strict-origin-when-cross-origin
+      - traefik.http.middlewares.kasange-security.headers.permissionsPolicy=camera=(), microphone=(), geolocation=()
+
+  proxy:
+    image: traefik:v3.3
+    restart: unless-stopped
+    profiles: ["production"]
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --certificatesresolvers.kasange.acme.email=${ACME_EMAIL:-admin@kasange.ac.tz}
+      - --certificatesresolvers.kasange.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.kasange.acme.httpchallenge.entrypoint=web
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - kasange-letsencrypt:/letsencrypt
+    depends_on:
+      - api
+      - public
+      - portal
+
+volumes:
+  kasange-db:
+  kasange-redis:
+  kasange-backups:
+  kasange-letsencrypt:
