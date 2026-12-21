@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#173b66"/>
+  <rect x="88" y="144" width="336" height="248" rx="18" fill="#ffffff"/>
+  <path d="M256 72 70 148h372L256 72Z" fill="#d4a72c"/>
+  <path d="M256 72 70 148h372L256 72Z" fill="none" stroke="#f6d66b" stroke-width="12"/>
+  <rect x="232" y="286" width="48" height="106" fill="#173b66"/>
+  <g fill="#173b66">
+    <rect x="126" y="226" width="62" height="62" rx="6"/>
+    <rect x="324" y="226" width="62" height="62" rx="6"/>
+  </g>
+  <text x="256" y="290" fill="#173b66" font-family="Arial,sans-serif" font-size="132" font-weight="700" text-anchor="middle">K</text>
+</svg>

@@ -1,24 +1,28 @@
 
 
 import "./Gallery.css";
-import pic1 from "../assets/kasangezi.jpg";
-import pic2 from "../assets/form four.jpg";
-import pic3 from "../assets/form four.jpg";
-import pic4 from "../assets/form two.jpg";
-import pic5 from "../assets/form one.jpg";
-import pic6 from "../assets/kasangezi.jpg";
-import pic7 from "../assets/form one.jpg";
-import pic8 from "../assets/form two.jpg";
+import classroom from "../assets/form one.jpg";
+import agriculture from "../assets/Agriculture.jpeg";
+import library from "../assets/Library.jpeg";
+import graduation from "../assets/Graduation.jpeg";
+import sports from "../assets/michezo.jpeg";
+import celebrations from "../assets/sherehe.jpeg";
+import girls from "../assets/girls.jpeg";
+import events from "../assets/Events.jpeg";
+import garden from "../assets/Garden.jpeg";
+import studentLife from "../assets/images (7).jpeg";
 
 const cards = [
-  { img: pic1, title: { sw: "Majengo ya Shule", en: "School Grounds" }, text: { sw: "Picha ya majengo ya Kasange Secondary School iliyopo Kasulu, Kigoma.", en: "A view of Kasange Secondary School in Kasulu, Kigoma." } },
-  { img: pic2, title: { sw: "Shughuli za Wanafunzi", en: "Student Activities" }, text: { sw: "Wanafunzi hushiriki shughuli mbalimbali za shule.", en: "Students take part in different school activities." } },
-  { img: pic3, title: { sw: "Sanaa na Utamaduni", en: "Arts and Culture" }, text: { sw: "Shughuli za pamoja hutoa nafasi ya kuonyesha vipaji na ubunifu.", en: "Group activities give students a chance to share their talents and creativity." } },
-  { img: pic4, title: { sw: "Kujifunza Darasani", en: "Classroom Learning" }, text: { sw: "Wanafunzi wakijifunza pamoja darasani.", en: "Students learning together in class." } },
-  { img: pic5, title: { sw: "Kufundisha na Kujifunza", en: "Teaching and Learning" }, text: { sw: "Mwalimu na wanafunzi wakishiriki katika somo darasani.", en: "A teacher and students taking part in a classroom lesson." } },
-  { img: pic6, title: { sw: "Mazingira ya Shule", en: "School Environment" }, text: { sw: "Majengo ya shule ni sehemu ya mazingira ya kujifunzia.", en: "The school buildings are part of the learning environment." } },
-  { img: pic7, title: { sw: "Maisha ya Darasani", en: "Classroom Life" }, text: { sw: "Wanafunzi wakishiriki katika maisha ya kila siku ya darasani.", en: "Students taking part in everyday classroom life." } },
-  { img: pic8, title: { sw: "Wanafunzi Shuleni", en: "Students at School" }, text: { sw: "Picha ya wanafunzi wakiwa katika mazingira ya shule.", en: "Students pictured in a school setting." } },
+  { img: classroom, title: { sw: "Darasa la Kufundishia", en: "Teaching Classroom" }, text: { sw: "Mazingira ya darasa yaliyotengewa kujifunzia na kufundishia.", en: "A classroom environment dedicated to teaching and learning." } },
+  { img: agriculture, title: { sw: "Kilimo na Mazoezi ya Vitendo", en: "Agriculture and Practical Skills" }, text: { sw: "Shughuli za kilimo na mafunzo ya vitendo shuleni.", en: "Agricultural activities and practical skills learning at school." } },
+  { img: library, title: { sw: "Maktaba", en: "Library" }, text: { sw: "Nafasi ya kusoma na kufanya utafiti.", en: "A space for reading and research." } },
+  { img: graduation, title: { sw: "Mahafali", en: "Graduation" }, text: { sw: "Sherehe za kumaliza na kutunukiwa wanafunzi.", en: "Student completion and graduation celebrations." } },
+  { img: sports, title: { sw: "Michezo na Usawa wa Mwili", en: "Sports and Physical Wellbeing" }, text: { sw: "Wanafunzi wakishiriki katika michezo na shughuli za mwili.", en: "Students participating in sports and physical activities." } },
+  { img: celebrations, title: { sw: "Sherehe za Shule", en: "School Celebrations" }, text: { sw: "Matukio na sherehe zinazokuza maisha ya shule.", en: "Events and celebrations that enrich school life." } },
+  { img: girls, title: { sw: "Ushirikiano wa Wanafunzi", en: "Student Fellowship" }, text: { sw: "Wanafunzi wakishirikiana na kushiriki katika maisha ya shule.", en: "Students collaborating and participating in school life." } },
+  { img: events, title: { sw: "Matukio na Shughuli za Shule", en: "School Events and Activities" }, text: { sw: "Matukio rasmi na shughuli za pamoja shuleni.", en: "Official events and shared activities at school." } },
+  { img: garden, title: { sw: "Bustani ya Kujifunzia", en: "Learning Garden" }, text: { sw: "Mazingira ya bustani yanayotumika katika kujifunzia.", en: "Garden surroundings used for learning activities." } },
+  { img: studentLife, title: { sw: "Maisha ya Kila Siku ya Shule", en: "Everyday School Life" }, text: { sw: "Wanafunzi katika shughuli na maisha ya kila siku ya shule.", en: "Students in the everyday activities of school life." } },
 ];
 
 function Gallery({ language }) {

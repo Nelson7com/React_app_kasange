@@ -2,16 +2,20 @@ import { useState, useEffect } from "react";
 import "./Home.css";
 import { RESULTS_PORTAL_URL } from "../urls";
 
-import img1 from "../assets/form one.jpg";
-import img2 from "../assets/form two.jpg";
-import img3 from "../assets/form four.jpg";
-import img4 from "../assets/kasangezi.jpg";
+import img1 from "../assets/kasange.jpeg";
+import img2 from "../assets/Graduation.jpeg";
+import img3 from "../assets/michezo.jpeg";
+import img4 from "../assets/Agriculture.jpeg";
+import img5 from "../assets/form two.jpg";
+import img6 from "../assets/form one.jpg";
 
 const images = [
-  { src: img1, alt: "Students attending a lesson at Kasange Secondary School" },
-  { src: img2, alt: "Students learning in a Kasange Secondary School classroom" },
-  { src: img3, alt: "Students participating in a school activity" },
-  { src: img4, alt: "Kasange Secondary School building" },
+  { src: img1, alt: "Kasange Secondary School environment" },
+  { src: img2, alt: "Kasange Secondary School graduation ceremony" },
+  { src: img3, alt: "Kasange Secondary School sports activities" },
+  { src: img4, alt: "Kasange Secondary School agriculture activities" },
+  { src: img5, alt: "Kasange Secondary School Form Two students" },
+  { src: img6, alt: "Kasange Secondary School Form One students" },
 ];
 
 function Home({ language }) {
