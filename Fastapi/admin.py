@@ -68,8 +68,6 @@ async def update_teacher(
     await db.refresh(teacher)
     return teacher
 
-
-# ---------- Wanafunzi (angalia tu) ----------
 @router.get("/students/{student_id}/profile", response_model=StudentProfile)
 async def get_student_profile(
     student_id: int,
