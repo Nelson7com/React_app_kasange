@@ -95,14 +95,19 @@ export default function AddResults() {
 
     setSaving(true);
     try {
-      await api("/teacher/results", {
+      const submitted = await api("/teacher/results", {
         method: "POST",
         body: JSON.stringify({
           class_id: Number(f.class_id), subject_id: Number(f.subject_id),
           term: f.term, exam_type: f.exam_type, year: Number(f.year), items,
         }),
       });
-      setMsg({ text: `Matokeo ${items.length} yametumwa ✔`, ok: true });
+      setMsg({
+        text: submitted.offline
+          ? `Matokeo ${items.length} yamewekwa kwenye foleni ya offline; yatatumwa mtandao ukirudi`
+          : `Matokeo ${items.length} yametumwa ✔`,
+        ok: true,
+      });
       try {
         setExisting(await api("/teacher/results"));
         setLoadError("");

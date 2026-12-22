@@ -1,0 +1,53 @@
+name: Deploy production
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate required deployment configuration
+        run: test -n "${{ secrets.DEPLOY_HOST }}" && test -n "${{ secrets.DEPLOY_USER }}" && test -n "${{ secrets.DEPLOY_SSH_KEY }}" && test -n "${{ secrets.DEPLOY_KNOWN_HOSTS }}"
+
+      - name: Validate Compose with non-secret CI placeholders
+        env:
+          POSTGRES_PASSWORD: ci-only-placeholder
+          SECRET_KEY: ci-only-secret-key-with-at-least-32-bytes
+        run: |
+          cp .env.example .env
+          sed -i 's/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=ci-only-placeholder/' .env
+          sed -i 's/^SECRET_KEY=.*/SECRET_KEY=ci-only-secret-key-with-at-least-32-bytes/' .env
+          docker compose --env-file .env config --quiet
+
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+
+      - name: Upload repository
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          tar --exclude=.git --exclude=node_modules --exclude=dist -czf /tmp/kasange.tgz .
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$DEPLOY_USER@$DEPLOY_HOST" "sudo mkdir -p /opt/kasange && sudo chown '$DEPLOY_USER:' /opt/kasange"
+          cat /tmp/kasange.tgz | ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$DEPLOY_USER@$DEPLOY_HOST" "tar -xzf - -C /opt/kasange"
+
+      - name: Deploy and verify
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$DEPLOY_USER@$DEPLOY_HOST" 'cd /opt/kasange && docker compose --env-file .env --profile production pull && docker compose --env-file .env --profile production build && docker compose --env-file .env --profile production up -d --remove-orphans && curl --fail --retry 12 --retry-delay 5 http://127.0.0.1:8000/health'

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import SchoolBanner from "./SchoolBanner";
@@ -29,11 +29,28 @@ export default function PortalLayout({ portal }) {
   const navigate = useNavigate();
   const items = MENUS[user.role] || [];
   const [menuOpen, setMenuOpen] = useState(false);
+  const [offline, setOffline] = useState(navigator.onLine === false);
+
+  useEffect(() => {
+    const goOffline = () => setOffline(true);
+    const goOnline = () => setOffline(false);
+    window.addEventListener("offline", goOffline);
+    window.addEventListener("online", goOnline);
+    return () => {
+      window.removeEventListener("offline", goOffline);
+      window.removeEventListener("online", goOnline);
+    };
+  }, []);
 
   return (
     <>
       <SchoolBanner />
       <PublicNavbar />
+      {offline && (
+        <div role="status" style={{ padding: "8px 16px", background: "#fff3cd", textAlign: "center" }}>
+          Unaendeshwa bila mtandao. Data iliyohifadhiwa inaweza kutumika; mabadiliko yata-sync mtandao ukirudi.
+        </div>
+      )}
 
       <div className="portal-shell">
         <aside className="portal-sidebar">

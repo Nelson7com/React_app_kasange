@@ -15,7 +15,14 @@ const subjectTranslations = {
 };
 
 function Stastics({ language }){
-    const [academics, setAcademics] = useState(null);
+    const [academics, setAcademics] = useState(() => {
+        try {
+            const cached = localStorage.getItem("kasange-public-academics");
+            return cached ? JSON.parse(cached) : null;
+        } catch {
+            return null;
+        }
+    });
     const [hasError, setHasError] = useState(false);
     const swahili = language === "sw";
 
@@ -26,9 +33,24 @@ function Stastics({ language }){
                 if (!response.ok) throw new Error("Unable to load public academics");
                 return response.json();
             })
-            .then(setAcademics)
+            .then((value) => {
+                setAcademics(value);
+                try {
+                    localStorage.setItem("kasange-public-academics", JSON.stringify(value));
+                } catch {
+                    // Storage can be unavailable in privacy mode.
+                }
+            })
             .catch((requestError) => {
-                if (requestError.name !== "AbortError") setHasError(true);
+                if (requestError.name !== "AbortError") {
+                    let cached = false;
+                    try {
+                        cached = Boolean(localStorage.getItem("kasange-public-academics"));
+                    } catch {
+                        // Storage can be unavailable in privacy mode.
+                    }
+                    setHasError(!cached);
+                }
             });
         return () => controller.abort();
     }, []);

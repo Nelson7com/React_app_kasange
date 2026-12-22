@@ -15,7 +15,7 @@ from database import (
     engine,
 )
 from models import Role, SchoolClass, Subject, User
-from security import hash_password
+from security import hash_password, verify_password
 from login_limiter import startup_login_limiter, shutdown_login_limiter
 from teachers import router as teacher_router
 from compat import router as compat_router
@@ -30,10 +30,12 @@ async def seed_admin() -> None:
                         email=ADMIN_EMAIL.lower(),
                         hashed_password=hash_password(ADMIN_PASSWORD),
                         role=Role.ADMIN,
-                        must_change_password=False,
+                        must_change_password=True,
                     )
                 )
-                await session.commit()
+            elif verify_password(ADMIN_PASSWORD, existing.hashed_password):
+                existing.must_change_password = True
+            await session.commit()
 
     async with AsyncSessionFactory() as session:
         if await session.scalar(select(SchoolClass).limit(1)) is None:

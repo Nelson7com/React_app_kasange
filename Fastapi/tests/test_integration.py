@@ -152,13 +152,18 @@ def test_admin_role_is_required(client: TestClient):
 
     admin = login(client, "admin@test.kasange.ac.tz", "TestAdmin123").json()
     headers = auth_headers(admin["access_token"])
-    assert client.get("/admin/stats", headers=headers).status_code == 200
+    assert admin["must_change_password"] is True
+    assert client.get("/admin/stats", headers=headers).status_code == 403
     change = client.post(
         "/auth/change-password",
         headers=headers,
         json={"old_password": "TestAdmin123", "new_password": "ChangedAdmin123"},
     )
     assert change.status_code == 200
+    assert client.get(
+        "/admin/stats",
+        headers=auth_headers(change.json()["access_token"]),
+    ).status_code == 200
     try:
         changed_login = login(client, "admin@test.kasange.ac.tz", "ChangedAdmin123")
         assert changed_login.status_code == 200
